@@ -507,7 +507,7 @@ main {
 }
 
 .photo-frame--profil {
-  max-width: 220px;
+  max-width: 350px;
   flex-shrink: 0;
 }
 
