@@ -459,7 +459,7 @@ main {
 
 .hero__title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 10.5vw, 7.5rem);
+  font-size: clamp(1.9rem, 8.6vw, 7rem);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -484,6 +484,45 @@ main {
   justify-content: center;
 }
 
+/* Layout desktop: judul di baris sendiri selebar layar,
+   menu game di kiri dan foto di kanan pada baris di bawahnya */
+@media (min-width: 961px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 4rem);
+    row-gap: 0;
+    align-items: center;
+  }
+
+  .hero__content {
+    display: contents;
+  }
+
+  .hero__script,
+  .hero__title {
+    grid-column: 1 / -1;
+  }
+
+  .hero__subtitle {
+    grid-column: 1;
+  }
+
+  .game-menu {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .hero__visual {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    justify-self: end;
+  }
+
+  .photo-frame--hero {
+    max-width: 360px; /* ubah ke 420px jika ingin foto lebih besar */
+  }
+}
+
 
 /* =============================================================
    08. BINGKAI FOTO & PLACEHOLDER
@@ -498,7 +537,7 @@ main {
 }
 
 .photo-frame--hero {
-  max-width: 500px;
+  max-width: 380px;
   animation: floatY 7s ease-in-out infinite;
   box-shadow:
     var(--glass-shadow),
@@ -507,7 +546,7 @@ main {
 }
 
 .photo-frame--profil {
-  max-width: 350px;
+  max-width: 220px;
   flex-shrink: 0;
 }
 
