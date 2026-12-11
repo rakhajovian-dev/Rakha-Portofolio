@@ -498,7 +498,7 @@ main {
 }
 
 .photo-frame--hero {
-  max-width: 380px;
+  max-width: 500px;
   animation: floatY 7s ease-in-out infinite;
   box-shadow:
     var(--glass-shadow),
