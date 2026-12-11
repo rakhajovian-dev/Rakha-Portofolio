@@ -1,0 +1,1856 @@
+/* =============================================================
+   RAKHA — PORTFOLIO DESIGN GRAPHIC (LIQUID GLASS EDITION)
+   css/style.css
+   -------------------------------------------------------------
+   Daftar isi:
+   01. Design tokens (warna, font, easing, ukuran)
+   02. Reset & dasar
+   03. Ambient liquid orbs
+   04. Komponen Liquid Glass (.glass)
+   05. Navbar (floating pill)
+   06. Layout umum section
+   07. HOME / Hero
+   08. Bingkai foto & placeholder
+   09. Tombol menu game
+   10. PROFIL: header, panel, About
+   11. Software Skill
+   12. Contact
+   13. PROJECT: grid & kartu
+   14. Poster placeholder (6 varian)
+   15. Footer
+   16. Tombol kaca umum (.glass-btn)
+   17. Modal (umum)
+   18. Modal Option: toggle
+   19. Modal Exit
+   20. Modal Proyek (lightbox)
+   21. State: loading, reduced motion, scroll lock
+   22. Responsif
+   23. Prefers-reduced-motion (sistem)
+
+   State class yang dipakai oleh js/main.js:
+   - body.is-loading        → animasi pembuka belum dijalankan
+   - body.reduce-motion     → toggle Reduced Motion ON
+   - body.modal-open        → kunci scroll saat modal terbuka
+   - .nav-link.is-active    → menu aktif
+   - .modal.is-open         → modal tampil (setelah atribut hidden dihapus)
+   - .toggle[aria-checked="true"] → toggle ON
+   ============================================================= */
+
+
+/* =============================================================
+   01. DESIGN TOKENS
+   ============================================================= */
+:root {
+  /* Base background */
+  --bg-deep: #030816;
+  --bg-mid: #071330;
+
+  /* Accent */
+  --azure: #2563EB;
+  --sky: #38BDF8;
+  --indigo: #6366F1;
+  --violet: #8B5CF6;
+
+  /* Text */
+  --text-strong: #F8FAFC;
+  --text-body: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  /* Liquid Glass */
+  --glass-bg: rgba(15, 30, 68, 0.38);
+  --glass-bg-strong: rgba(12, 24, 58, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-soft: rgba(255, 255, 255, 0.10);
+  --glass-blur: blur(18px) saturate(160%);
+  --glass-highlight: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.06) 28%,
+      rgba(255, 255, 255, 0) 55%);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -18px 36px rgba(99, 102, 241, 0.08),
+    0 18px 40px -18px rgba(2, 6, 23, 0.85),
+    0 6px 14px -8px rgba(37, 99, 235, 0.25);
+  --glow-azure: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 10px 30px -10px rgba(56, 189, 248, 0.55);
+
+  /* Typography */
+  --font-script: "Great Vibes", "Brush Script MT", cursive;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 250ms;
+  --dur: 380ms;
+  --dur-slow: 500ms;
+
+  /* Shape */
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1160px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+
+/* =============================================================
+   02. RESET & DASAR
+   ============================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + var(--safe-top) + 24px);
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-body);
+  background:
+    radial-gradient(ellipse at 20% 0%, var(--bg-mid) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
+  background-color: var(--bg-deep);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-bottom: var(--safe-bottom);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: var(--text-strong);
+}
+
+.skip-link {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px);
+  left: 8px;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--azure);
+  color: var(--text-strong);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+/* =============================================================
+   03. AMBIENT LIQUID ORBS
+   ============================================================= */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.orb--azure {
+  width: 46vmax;
+  height: 46vmax;
+  top: -14vmax;
+  left: -12vmax;
+  background: radial-gradient(circle, var(--azure) 0%, transparent 68%);
+  animation: orbDriftA 26s var(--ease) infinite alternate;
+}
+
+.orb--violet {
+  width: 40vmax;
+  height: 40vmax;
+  top: 30vh;
+  right: -14vmax;
+  background: radial-gradient(circle, var(--violet) 0%, transparent 68%);
+  opacity: 0.45;
+  animation: orbDriftB 32s var(--ease) infinite alternate;
+}
+
+.orb--indigo {
+  width: 34vmax;
+  height: 34vmax;
+  bottom: -12vmax;
+  left: 18vw;
+  background: radial-gradient(circle, var(--indigo) 0%, transparent 70%);
+  opacity: 0.4;
+  animation: orbDriftC 28s var(--ease) infinite alternate;
+}
+
+.orb--sky {
+  width: 20vmax;
+  height: 20vmax;
+  top: 12vh;
+  left: 52vw;
+  background: radial-gradient(circle, var(--sky) 0%, transparent 70%);
+  opacity: 0.28;
+  animation: orbDriftB 22s var(--ease) infinite alternate-reverse;
+}
+
+@keyframes orbDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(8vw, 10vh, 0) scale(1.12); }
+}
+
+@keyframes orbDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-10vw, -6vh, 0) scale(0.92); }
+}
+
+@keyframes orbDriftC {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(6vw, -8vh, 0) scale(1.08); }
+}
+
+
+/* =============================================================
+   04. KOMPONEN LIQUID GLASS
+   Dipakai bersama oleh panel, kartu, tombol, navbar, modal.
+   ============================================================= */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  isolation: isolate;
+}
+
+/* Specular highlight: pantulan cahaya di sisi atas/kiri */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-highlight);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Garis kilau tipis di tepi atas */
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* Elemen kaca kecil di dalam panel besar: tanpa blur tambahan
+   agar tetap 60fps di mobile (blur sudah diberikan oleh panel induk) */
+.panel .glass,
+.modal__panel .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+
+/* =============================================================
+   05. NAVBAR — FLOATING LIQUID GLASS PILL
+   ============================================================= */
+.navbar {
+  position: fixed;
+  top: calc(var(--safe-top) + 14px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gutter);
+  pointer-events: none;
+}
+
+.nav-pill {
+  pointer-events: auto;
+  border-radius: var(--radius-pill);
+  padding: 6px;
+  background: rgba(10, 22, 52, 0.55);
+}
+
+.nav-list {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+
+.nav-link {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease);
+}
+
+.nav-link:hover {
+  color: var(--text-strong);
+}
+
+.nav-link.is-active {
+  color: var(--text-strong);
+}
+
+/* Indikator aktif yang bergeser (posisi & lebar diatur JS via CSS var) */
+.nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: var(--indicator-w, 0px);
+  transform: translateX(var(--indicator-x, 0px));
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.55), rgba(139, 92, 246, 0.45));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 18px rgba(56, 189, 248, 0.35);
+  transition:
+    transform var(--dur-slow) var(--ease),
+    width var(--dur-slow) var(--ease);
+  z-index: 0;
+}
+
+
+/* =============================================================
+   06. LAYOUT UMUM SECTION
+   ============================================================= */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding: clamp(5rem, 10vw, 7.5rem) 0;
+}
+
+.section__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+}
+
+.section__lead {
+  margin-top: 0.75rem;
+  max-width: 56ch;
+  color: var(--text-body);
+}
+
+
+/* =============================================================
+   07. HOME / HERO
+   ============================================================= */
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: calc(var(--nav-h) + var(--safe-top) + 3rem);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.hero__content {
+  position: relative;
+}
+
+.hero__script {
+  font-family: var(--font-script);
+  font-size: clamp(2.8rem, 7vw, 4.75rem);
+  line-height: 1;
+  color: var(--sky);
+  margin-bottom: -0.35em;
+  margin-left: 0.1em;
+  position: relative;
+  z-index: 2;
+  transform: rotate(-4deg);
+  transform-origin: left center;
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10.5vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  background: linear-gradient(180deg, #FFFFFF 0%, #DCE7FF 55%, #A5B4FC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero__subtitle {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 1.8vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.55em;
+  color: var(--text-body);
+}
+
+.hero__visual {
+  display: flex;
+  justify-content: center;
+}
+
+
+/* =============================================================
+   08. BINGKAI FOTO & PLACEHOLDER
+   ============================================================= */
+.photo-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.photo-frame--hero {
+  max-width: 380px;
+  animation: floatY 7s ease-in-out infinite;
+  box-shadow:
+    var(--glass-shadow),
+    0 30px 80px -30px rgba(139, 92, 246, 0.55),
+    0 0 60px -20px rgba(56, 189, 248, 0.45);
+}
+
+.photo-frame--profil {
+  max-width: 220px;
+  flex-shrink: 0;
+}
+
+.photo-frame__img,
+.photo-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-lg) - 10px);
+  object-fit: cover;
+}
+
+.photo-placeholder {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(37, 99, 235, 0.25), rgba(139, 92, 246, 0.25));
+}
+
+.photo-placeholder svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo-placeholder__hint {
+  position: relative;
+  margin-bottom: 0.9rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(3, 8, 22, 0.55);
+  font-size: 0.7rem;
+  color: var(--text-body);
+}
+
+/* Kilau kaca yang menyapu pelan di bingkai */
+.photo-frame__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.16) 48%,
+      transparent 60%);
+  transform: translateX(-100%);
+  animation: shineSweep 6s var(--ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+@keyframes shineSweep {
+  0%, 60% { transform: translateX(-100%); }
+  100%    { transform: translateX(100%); }
+}
+
+
+/* =============================================================
+   09. TOMBOL MENU GAME
+   ============================================================= */
+.game-menu {
+  margin-top: clamp(2rem, 5vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 320px;
+}
+
+.game-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.4rem;
+  border-radius: var(--radius-pill);
+  text-align: left;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.game-btn__marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  color: var(--sky);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.game-btn__label {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--text-strong);
+}
+
+.game-btn:hover,
+.game-btn:focus-visible {
+  transform: translateX(8px);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: var(--glass-shadow), var(--glow-azure);
+}
+
+.game-btn:hover .game-btn__marker,
+.game-btn:focus-visible .game-btn__marker {
+  background: var(--sky);
+  color: var(--bg-deep);
+  transform: scale(1.1);
+}
+
+.game-btn:active {
+  transform: translateX(8px) scale(0.98);
+}
+
+#btnExit .game-btn__marker {
+  color: #C4B5FD;
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.35);
+}
+
+#btnExit:hover .game-btn__marker,
+#btnExit:focus-visible .game-btn__marker {
+  background: var(--violet);
+  color: var(--text-strong);
+}
+
+
+/* =============================================================
+   10. PROFIL: HEADER, PANEL, ABOUT
+   ============================================================= */
+.profil__header {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+.profil__greeting {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--sky);
+}
+
+.profil__name {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 7vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.panel {
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-strong);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel__title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.5), transparent);
+}
+
+.about__bio {
+  max-width: 70ch;
+  font-size: clamp(0.98rem, 1.6vw, 1.08rem);
+  line-height: 1.8;
+  color: var(--text-body);
+}
+
+
+/* =============================================================
+   11. SOFTWARE SKILL
+   ============================================================= */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.skill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 100%;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  transition:
+    transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.skill-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.45);
+  background-color: rgba(56, 189, 248, 0.07);
+}
+
+.skill-card__icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.6rem;
+}
+
+.skill-card__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.skill-card__icon rect {
+  fill: var(--icon-bg, rgba(37, 99, 235, 0.25));
+  stroke: var(--icon-stroke, rgba(56, 189, 248, 0.6));
+  stroke-width: 1.5;
+}
+
+.skill-card__icon text {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--icon-text, #F8FAFC);
+}
+
+/* Warna badge per software (diselaraskan dengan palet biru-violet) */
+.skill-card__icon--corel     { --icon-bg: rgba(34, 197, 94, 0.18);  --icon-stroke: rgba(74, 222, 128, 0.6);  --icon-text: #BBF7D0; }
+.skill-card__icon--photoshop { --icon-bg: rgba(37, 99, 235, 0.28);  --icon-stroke: rgba(56, 189, 248, 0.7);  --icon-text: #BAE6FD; }
+.skill-card__icon--canva     { --icon-bg: rgba(6, 182, 212, 0.22);  --icon-stroke: rgba(103, 232, 249, 0.6); --icon-text: #CFFAFE; }
+.skill-card__icon--pixellab  { --icon-bg: rgba(99, 102, 241, 0.28); --icon-stroke: rgba(165, 180, 252, 0.7); --icon-text: #E0E7FF; }
+.skill-card__icon--capcut    { --icon-bg: rgba(248, 250, 252, 0.12); --icon-stroke: rgba(248, 250, 252, 0.5); --icon-text: #F8FAFC; }
+.skill-card__icon--alight    { --icon-bg: rgba(139, 92, 246, 0.28); --icon-stroke: rgba(196, 181, 253, 0.7); --icon-text: #EDE9FE; }
+
+.skill-card__name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.3;
+}
+
+.skill-card__role {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+
+/* =============================================================
+   12. CONTACT
+   ============================================================= */
+.contact__lead {
+  margin-top: -0.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-body);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius);
+  transition:
+    transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.contact-card:hover,
+.contact-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: var(--glass-shadow), var(--glow-azure);
+}
+
+.contact-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(139, 92, 246, 0.35));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.contact-card__icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--text-strong);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact-card__icon svg .fill {
+  fill: var(--text-strong);
+  stroke: none;
+}
+
+.contact-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.contact-card__name {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.contact-card__handle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =============================================================
+   13. PROJECT: GRID & KARTU
+   ============================================================= */
+.project-grid {
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: var(--radius);
+  text-align: left;
+  transition:
+    transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.project-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: calc(var(--radius) - 6px);
+  overflow: hidden;
+}
+
+.project-card__img,
+.project-card__media .poster-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
+
+.project-card__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.22) 47%,
+      transparent 62%);
+  transform: translateX(-110%);
+  transition: transform 700ms var(--ease);
+  pointer-events: none;
+}
+
+.project-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 0.35rem 0.25rem;
+}
+
+.project-card__title {
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.3;
+}
+
+.project-card__category {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  transform: translateY(-6px) scale(1.02);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: var(--glass-shadow), var(--glow-azure);
+}
+
+.project-card:hover .project-card__img,
+.project-card:hover .poster-placeholder,
+.project-card:focus-visible .project-card__img,
+.project-card:focus-visible .poster-placeholder {
+  transform: scale(1.05);
+}
+
+.project-card:hover .project-card__shine,
+.project-card:focus-visible .project-card__shine {
+  transform: translateX(110%);
+}
+
+
+/* =============================================================
+   14. POSTER PLACEHOLDER (6 VARIAN)
+   Hapus/abaikan bagian ini jika semua poster sudah diganti foto asli.
+   ============================================================= */
+.poster-placeholder {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  overflow: hidden;
+  background: var(--bg-mid);
+}
+
+.poster-placeholder::before,
+.poster-placeholder::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.poster-placeholder__num {
+  position: relative;
+  z-index: 1;
+  padding: 0.9rem 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(248, 250, 252, 0.92);
+}
+
+/* 01 — gradient diagonal + lingkaran */
+.poster-placeholder--1 {
+  background: linear-gradient(150deg, #0B1F5C 0%, #2563EB 55%, #38BDF8 100%);
+}
+.poster-placeholder--1::before {
+  width: 70%;
+  aspect-ratio: 1;
+  top: 10%;
+  right: -15%;
+  border-radius: 50%;
+  border: 14px solid rgba(248, 250, 252, 0.18);
+}
+
+/* 02 — violet dengan garis horizontal */
+.poster-placeholder--2 {
+  background:
+    repeating-linear-gradient(0deg, rgba(248, 250, 252, 0.08) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, #2E1065 0%, #6D28D9 60%, #8B5CF6 100%);
+}
+.poster-placeholder--2::before {
+  width: 55%;
+  height: 55%;
+  top: 12%;
+  left: 22%;
+  border-radius: 50% 50% 0 0;
+  background: rgba(248, 250, 252, 0.14);
+}
+
+/* 03 — indigo dengan blok geometris */
+.poster-placeholder--3 {
+  background: linear-gradient(200deg, #1E1B4B 0%, #4338CA 70%, #6366F1 100%);
+}
+.poster-placeholder--3::before {
+  width: 60%;
+  height: 40%;
+  top: 14%;
+  left: 12%;
+  background: rgba(56, 189, 248, 0.35);
+  transform: rotate(-8deg);
+}
+.poster-placeholder--3::after {
+  width: 40%;
+  height: 28%;
+  top: 38%;
+  right: 10%;
+  background: rgba(248, 250, 252, 0.15);
+  transform: rotate(6deg);
+}
+
+/* 04 — azure gelap dengan grid titik */
+.poster-placeholder--4 {
+  background:
+    radial-gradient(rgba(248, 250, 252, 0.22) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #030816 0%, #0B2A6F 60%, #2563EB 100%);
+}
+.poster-placeholder--4::before {
+  width: 50%;
+  aspect-ratio: 1;
+  top: 16%;
+  left: 25%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #38BDF8 0%, rgba(56, 189, 248, 0) 70%);
+}
+
+/* 05 — gradient biru-violet dengan gelombang */
+.poster-placeholder--5 {
+  background: linear-gradient(135deg, #2563EB 0%, #6366F1 50%, #8B5CF6 100%);
+}
+.poster-placeholder--5::before {
+  width: 160%;
+  height: 60%;
+  left: -30%;
+  top: 18%;
+  border-radius: 50%;
+  border-top: 10px solid rgba(248, 250, 252, 0.22);
+}
+.poster-placeholder--5::after {
+  width: 160%;
+  height: 60%;
+  left: -20%;
+  top: 30%;
+  border-radius: 50%;
+  border-top: 6px solid rgba(3, 8, 22, 0.25);
+}
+
+/* 06 — navy dengan bingkai dalam */
+.poster-placeholder--6 {
+  background: linear-gradient(180deg, #071330 0%, #172554 55%, #312E81 100%);
+}
+.poster-placeholder--6::before {
+  inset: 9%;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  border-radius: 6px;
+}
+.poster-placeholder--6::after {
+  width: 36%;
+  aspect-ratio: 1;
+  top: 18%;
+  right: 16%;
+  background: linear-gradient(135deg, #8B5CF6, #38BDF8);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+/* Versi besar di modal (varian warna diset JS lewat class --1 s/d --6) */
+.poster-placeholder--large {
+  width: 100%;
+  height: 100%;
+}
+
+.poster-placeholder--large .poster-placeholder__num {
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  padding: 1.25rem 1.4rem;
+}
+
+
+/* =============================================================
+   15. FOOTER
+   ============================================================= */
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 2rem var(--gutter) calc(2rem + var(--safe-bottom));
+  text-align: center;
+  border-top: 1px solid var(--glass-border-soft);
+}
+
+.footer__text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+
+/* =============================================================
+   16. TOMBOL KACA UMUM (.glass-btn)
+   ============================================================= */
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.7rem 1.3rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-strong);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.glass-btn:hover,
+.glass-btn:focus-visible {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.glass-btn:active {
+  transform: scale(0.97);
+}
+
+.glass-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.glass-btn--primary {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(99, 102, 241, 0.85));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -12px rgba(37, 99, 235, 0.8);
+}
+
+.glass-btn--primary:hover,
+.glass-btn--primary:focus-visible {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 1), rgba(139, 92, 246, 0.95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glow-azure);
+}
+
+
+/* =============================================================
+   17. MODAL (UMUM)
+   Alur JS: hapus atribut [hidden] → tambah .is-open (frame berikutnya).
+   Saat menutup: hapus .is-open → setelah transisi, pasang [hidden] lagi.
+   ============================================================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(var(--safe-top) + 1rem)
+    var(--gutter)
+    calc(var(--safe-bottom) + 1rem);
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 8, 22, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--glass-bg-strong);
+  opacity: 0;
+  transform: translateY(24px) scale(0.96);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur-slow) var(--ease);
+}
+
+.modal.is-open .modal__backdrop {
+  opacity: 1;
+}
+
+.modal.is-open .modal__panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.modal__panel--small {
+  max-width: 440px;
+}
+
+.modal__panel--center {
+  text-align: center;
+}
+
+.modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9rem;
+  color: var(--text-body);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.modal__close:hover,
+.modal__close:focus-visible {
+  transform: rotate(90deg);
+  background: rgba(139, 92, 246, 0.3);
+  color: var(--text-strong);
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--text-strong);
+  margin-bottom: 1.25rem;
+  padding-right: 2.5rem;
+}
+
+.modal__panel--center .modal__title {
+  padding: 0 1.5rem;
+}
+
+
+/* =============================================================
+   18. MODAL OPTION: TOGGLE
+   ============================================================= */
+.setting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border-soft);
+}
+
+.setting-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.setting-row__label {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.setting-row__desc {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.toggle__track {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 2px 6px rgba(2, 6, 23, 0.5);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FFFFFF, #CBD5E1);
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.45);
+  transition: transform var(--dur) var(--ease);
+}
+
+.toggle__state {
+  min-width: 2.2em;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease);
+}
+
+.toggle[aria-checked="true"] .toggle__track {
+  background: linear-gradient(135deg, var(--azure), var(--indigo));
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.toggle[aria-checked="true"] .toggle__thumb {
+  transform: translateX(22px);
+}
+
+.toggle[aria-checked="true"] .toggle__state {
+  color: var(--sky);
+}
+
+.modal__panel--small > .glass-btn {
+  width: 100%;
+}
+
+
+/* =============================================================
+   19. MODAL EXIT
+   ============================================================= */
+.exit__badge {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  background: rgba(139, 92, 246, 0.16);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: #C4B5FD;
+  animation: badgeBlink 1.6s steps(2, jump-none) infinite;
+}
+
+@keyframes badgeBlink {
+  0%   { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+.exit__text {
+  margin-top: -0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text-body);
+}
+
+.exit__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.exit__actions .glass-btn {
+  width: 100%;
+}
+
+
+/* =============================================================
+   20. MODAL PROYEK (LIGHTBOX)
+   ============================================================= */
+.modal__panel--project {
+  max-width: 980px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.project-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.project-detail__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 24px 60px -24px rgba(37, 99, 235, 0.55);
+  background: var(--bg-mid);
+}
+
+.project-detail__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--bg-deep);
+}
+
+.project-detail__info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.project-detail__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-strong);
+  padding-right: 2.75rem;
+}
+
+.project-meta {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--glass-border-soft);
+}
+
+.project-meta__row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--glass-border-soft);
+}
+
+.project-meta__key {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.project-meta__value {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tag {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sky);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.modal__panel .tag.glass {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.project-detail__subtitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.project-detail__desc {
+  max-width: 60ch;
+  line-height: 1.75;
+  color: var(--text-body);
+}
+
+.project-detail__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.project-detail__counter {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+/* Transisi ganti konten saat Sebelumnya/Berikutnya (JS menambah .is-switching) */
+.project-detail__media,
+.project-detail__info {
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.project-detail.is-switching .project-detail__media,
+.project-detail.is-switching .project-detail__info {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+
+/* =============================================================
+   21. STATE: LOADING, REDUCED MOTION, SCROLL LOCK
+   ============================================================= */
+
+/* Satu momen pembuka: teks hero → menu → foto, bertahap */
+.hero__script,
+.hero__title,
+.hero__subtitle,
+.game-menu,
+.hero__visual,
+.navbar {
+  transition:
+    opacity 700ms var(--ease),
+    transform 900ms var(--ease);
+}
+
+.hero__title     { transition-delay: 80ms; }
+.hero__subtitle  { transition-delay: 160ms; }
+.game-menu       { transition-delay: 260ms; }
+.hero__visual    { transition-delay: 340ms; }
+
+body.is-loading .hero__script,
+body.is-loading .hero__title,
+body.is-loading .hero__subtitle,
+body.is-loading .game-menu {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+body.is-loading .hero__script {
+  transform: translateY(28px) rotate(-4deg);
+}
+
+body.is-loading .hero__visual {
+  opacity: 0;
+  transform: translateY(20px) scale(0.94);
+}
+
+body.is-loading .navbar {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* Kunci scroll saat modal terbuka */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Reduced Motion (toggle di OPTION) */
+body.reduce-motion {
+  --dur-fast: 1ms;
+  --dur: 1ms;
+  --dur-slow: 1ms;
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+body.reduce-motion .orb,
+body.reduce-motion .photo-frame--hero,
+body.reduce-motion .photo-frame__shine,
+body.reduce-motion .exit__badge {
+  animation: none !important;
+}
+
+body.reduce-motion .photo-frame__shine {
+  opacity: 0;
+}
+
+html:has(body.reduce-motion) {
+  scroll-behavior: auto;
+}
+
+
+/* =============================================================
+   22. RESPONSIF
+   ============================================================= */
+
+/* Tablet */
+@media (max-width: 960px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__script {
+    margin-left: 0;
+    transform-origin: center;
+  }
+
+  .hero__subtitle {
+    letter-spacing: 0.4em;
+    margin-right: -0.4em; /* kompensasi letter-spacing agar tetap di tengah */
+  }
+
+  .game-menu {
+    width: 100%;
+  }
+
+  .game-btn:hover,
+  .game-btn:focus-visible {
+    transform: translateY(-3px);
+  }
+
+  .game-btn:active {
+    transform: translateY(-3px) scale(0.98);
+  }
+
+  .hero__visual {
+    order: -1;
+  }
+
+  .photo-frame--hero {
+    max-width: 280px;
+  }
+
+  .skill-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .project-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .project-detail__media {
+    max-height: 60vh;
+    aspect-ratio: auto;
+    height: min(60vh, 520px);
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  :root {
+    --nav-h: 56px;
+  }
+
+  /* Blur lebih ringan di mobile agar tetap 60fps */
+  .glass {
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+
+  .orb {
+    filter: blur(50px);
+  }
+
+  .nav-link {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+
+  .profil__header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .photo-frame--profil {
+    max-width: 180px;
+  }
+
+  .skill-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem;
+  }
+
+  .skill-card {
+    padding: 1rem;
+  }
+
+  .skill-card__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .skill-card__name {
+    font-size: 0.95rem;
+  }
+
+  .skill-card__role {
+    font-size: 0.8rem;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .project-card {
+    padding: 7px;
+  }
+
+  .project-card__info {
+    padding: 0.6rem 0.25rem 0.15rem;
+  }
+
+  .project-card__title {
+    font-size: 0.9rem;
+  }
+
+  .project-card__category {
+    font-size: 0.75rem;
+  }
+
+  .poster-placeholder__num {
+    font-size: 1.9rem;
+    padding: 0.7rem;
+  }
+
+  .modal {
+    align-items: flex-end;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .modal__panel {
+    max-height: calc(100% - 0.5rem);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius) var(--radius);
+  }
+
+  .project-detail__nav .glass-btn {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+  }
+
+  .project-meta__row {
+    grid-template-columns: 5.5rem 1fr;
+  }
+}
+
+/* Layar sangat kecil */
+@media (max-width: 360px) {
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__subtitle {
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
+  }
+}
+
+/* Perangkat tanpa hover (sentuh): matikan efek hover yang "lengket" */
+@media (hover: none) {
+  .project-card:hover,
+  .skill-card:hover,
+  .contact-card:hover,
+  .game-btn:hover {
+    transform: none;
+  }
+
+  .project-card:hover .project-card__img,
+  .project-card:hover .poster-placeholder {
+    transform: none;
+  }
+}
+
+/* Fallback jika browser tidak mendukung backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(12, 24, 58, 0.88);
+  }
+
+  .modal__backdrop {
+    background: rgba(3, 8, 22, 0.85);
+  }
+}
+
+
+/* =============================================================
+   23. PREFERS-REDUCED-MOTION (PENGATURAN SISTEM)
+   Diterapkan otomatis jika perangkat pengguna meminta animasi minimal.
+   ============================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .orb,
+  .photo-frame--hero,
+  .photo-frame__shine,
+  .exit__badge {
+    animation: none !important;
+  }
+}
